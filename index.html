@@ -4,9 +4,70 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f766e">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <style>
-  :root{--g:#0f766e;--gd:#0b524c;--bg:#f4f7f6;--ink:#17252a;--mut:#5b6b70;--line:#dbe5e3}
-  *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-  header{background:var(--g);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  header h1{font-size:18px;margin:0}header button{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
-  nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:
-</style></title></head>
+:root{--g:#0f766e;--gd:#0b524c;--bg:#f4f7f6;--ink:#17252a;--mut:#5b6b70;--line:#dbe5e3}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0}header button{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--g);color:#fff;border-color:var(--g)}
+main{max-width:720px;margin:0 auto;padding:14px 12px 30px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.row{grid-template-columns:1fr}}
+.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:15px;cursor:pointer;margin-top:12px}
+.btn.alt{background:#fff;color:var(--g);border:1px solid var(--g)}
+.res{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.res div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}
+.res .t{font-weight:700;color:var(--gd);font-size:17px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.cta{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+.cta h3{margin:0 0 4px;font-size:17px}.cta p{margin:0 0 10px;font-size:14px;opacity:.95}
+.cta a{display:inline-block;background:#fff;color:var(--gd);padding:9px 14px;border-radius:9px;text-decoration:none;font-weight:700;font-size:14px;margin-left:6px}
+.cta a.o{background:transparent;color:#fff;border:1px solid #fff}
+.tab{display:none}.tab.on{display:block}
+.doc{background:#fff;border:1px solid var(--line);padding:22px;margin-top:12px;border-radius:10px;font-size:15px;white-space:pre-wrap}
+.doc img{max-height:70px;display:block;margin:0 auto 10px}
+.doc h3{text-align:center;margin:6px 0 14px;font-size:19px}
+@media print{header,nav,.cta,.no-print,.card:not(#docout){display:none!important}body{background:#fff}main{padding:0}.doc{border:0;padding:0}}
+</style></head><body>
+<header><h1>مساعد الموارد البشرية</h1><button id="inst" hidden>تثبيت التطبيق</button><button id="push" hidden>فعّل الإشعارات</button></header>
+<nav id="nav"></nav>
+<main>
+<section class="tab on" id="t-net"><div class="card"><h2>صافي المرتب (تأمينات + ضريبة)</h2>
+<label>إجمالي المرتب الشهري (جنيه)</label><input id="n-g" type="number" inputmode="decimal" placeholder="مثال: 12000">
+<label>الأجر التأميني (اختياري، لو غير الإجمالي)</label><input id="n-i" type="number" inputmode="decimal" placeholder="يساوي الإجمالي لو تركته فاضي">
+<button class="btn" id="n-go">احسب</button><div class="res" id="n-r"></div>
+<p class="note">الأرقام لسنة 2026: أجر الاشتراك بين 2,700 و16,700 جنيه شهريا. حصة العامل 11% وصاحب العمل 18.75%. الضريبة بشرائح قانون 7 لسنة 2024 مع إعفاء شخصي 20,000 جنيه سنويا. لا يشمل الحساب ضريبة الدمغة أو الخصومات الأخرى. تقدير للاسترشاد، راجع المحاسب قبل الصرف.</p></div></section>
+
+<section class="tab" id="t-ot"><div class="card"><h2>العمل الإضافي</h2>
+<label>الأجر الشهري (جنيه)</label><input id="o-w" type="number" inputmode="decimal">
+<div class="row"><div><label>ساعات إضافية نهارا</label><input id="o-d" type="number" inputmode="decimal" value="0"></div><div><label>ساعات إضافية ليلا</label><input id="o-n" type="number" inputmode="decimal" value="0"></div></div>
+<label>أيام عمل في الراحة الأسبوعية أو العطلات</label><input id="o-r" type="number" inputmode="decimal" value="0">
+<button class="btn" id="o-go">احسب</button><div class="res" id="o-r2"></div>
+<p class="note">حسب المادة 121 من قانون العمل 14 لسنة 2025: الأجر الساعي + 35% نهارا و+70% ليلا، والعمل في يوم الراحة بأجر مضاعف مع يوم راحة بديل. الأجر الساعي = الأجر الشهري ÷ 30 ÷ 8. استخدم الأجر المعتمد في العقد أو اللائحة.</p></div></section>
+
+<section class="tab" id="t-lv"><div class="card"><h2>رصيد الإجازة السنوية وبدلها</h2>
+<div class="row"><div><label>سنوات الخدمة (مع أي صاحب عمل)</label><input id="l-y" type="number" inputmode="decimal" step="0.5" value="1"></div><div><label>السن</label><input id="l-a" type="number" inputmode="numeric" value="30"></div></div>
+<label>الأجر الشهري (جنيه)</label><input id="l-w" type="number" inputmode="decimal">
+<label>أيام الإجازة المتبقية</label><input id="l-b" type="number" inputmode="decimal" value="0">
+<label><input type="checkbox" id="l-d" style="width:auto"> من ذوي الإعاقة</label>
+<button class="btn" id="l-go">احسب</button><div class="res" id="l-r"></div>
+<p class="note">المادة 124: 15 يوما في السنة الأولى (بعد 6 شهور خدمة)، 21 يوما من السنة الثانية، 30 يوما بعد 10 سنوات أو بعد سن الخمسين، و45 يوما لذوي الإعاقة. بدل الإجازة = الأيام × (الأجر ÷ 30).</p></div></section>
+
+<section class="tab" id="t-doc"><div class="card"><h2>مستندات عربية جاهزة</h2>
+<label>نوع المستند</label><select id="d-t"><option value="exp">شهادة خبرة</option><option value="off">عرض وظيفة</option><option value="con">عقد عمل مبسط</option></select>
+<label>اسم الشركة</label><input id="d-co"><label>شعار الشركة (اختياري)</label><input id="d-logo" type="file" accept="image/*">
+<label>اسم الموظف</label><input id="d-nm"><label>المسمى الوظيفي</label><input id="d-jt">
+<div class="row"><div><label>تاريخ البداية</label><input id="d-s" type="date"></div><div><label>تاريخ النهاية (للشهادة)</label><input id="d-e" type="date"></div></div>
+<div class="row"><div><label>الأجر الشهري</label><input id="d-w" type="number" inputmode="decimal"></div><div><label>فترة الاختبار (يوم)</label><input id="d-p" type="number" inputmode="numeric" value="90"></div></div>
+<label>الرقم القومي (للعقد)</label><input id="d-id" inputmode="numeric">
+<label>اسم المسؤول الموقّع</label><input id="d-sg">
+<button class="btn" id="d-go">إنشاء المستند</button></div>
+<div class="card" id="docout" hidden><div class="no-print"><button class="btn alt" id="d-pr">طباعة / PDF</button> <button class="btn alt" id="d-wd">تنزيل Word</button> <button class="btn alt" id="d-cp">نسخ النص</button></div><div class="doc" id="doc"></div>
+<p class="note no-print">النماذج استرشادية ومبسطة. راجعها قانونيا قبل الاعتماد، خصوصا العقود.</p></div></section>
+
+<div class="cta"><h3>بتدير الموارد البشرية على Excel؟</h3><p>HRFlow بيحسب المرتبات والإجازات والحضور تلقائيا ويطلع التقارير بضغطة.</p><a id="c1" href="#" target="_blank" rel="noopener">جرّب HRFlow</a><a class="o" id="c2" href="#" target="_blank" rel="noopener">اطلب تواصل واتساب</a></div>
+</main><script src="config.js"></script><script src="app.js"></script></body></html>
