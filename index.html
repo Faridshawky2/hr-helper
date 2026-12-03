@@ -121,14 +121,14 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 </section>
 
 <section class="tab" id="t-apr">
-<div class="card" id="v-card" hidden><h2>طلب وارد للاعتماد</h2><div id="v-body" class="doc2"></div>
+<div class="card" id="v-card" hidden><h2>طلب وارد للاعتماد</h2><p class="note" style="color:#b42318">نسخة تجريبية غير رسمية: الرابط نفسه يحمل بيانات الطلب، والمعتمدون غير موثّقين. لا تستخدمه لبيانات حقيقية.</p><div id="v-body" class="doc2"></div>
 <div id="v-act" hidden><label>اسمك</label><input id="v-name"><label>ملاحظة (اختياري)</label><input id="v-note">
 <button class="btn" id="v-ok">موافقة</button> <button class="btn alt" id="v-no">رفض</button></div>
 <div id="v-next" hidden><p class="note">تم تسجيل قرارك. أرسل الطلب للمعتمد التالي:</p><a class="btn lnk" id="v-nwa" href="#" target="_blank" rel="noopener">إرسال على واتساب</a><label>أو انسخ الرابط</label><input id="v-nlk" readonly><button class="btn alt" id="v-ncp">نسخ الرابط</button></div>
 <div id="v-fin" hidden><p class="note">القرار النهائي اتسجل. ابعت النتيجة:</p><a class="btn lnk" id="v-wa1" href="#" target="_blank" rel="noopener">إرسال لمقدم الطلب</a> <a class="btn lnk alt" id="v-wa2" href="#" target="_blank" rel="noopener">إرسال للموارد البشرية</a></div>
 <button class="btn alt no-print" id="v-pr">طباعة / PDF بمسار الاعتماد</button></div>
 <div class="card"><h2>طلب موافقة جديد</h2>
-<div class="warn"><b>اقرأ قبل الاستخدام:</b> مفيش سيرفر ولا تتبع مركزي ولا إشعارات تلقائية. الطلب بيتحط داخل رابط وتبعته بنفسك على واتساب، والرابط ممكن حد يعدّله، فالأداة دي للطلبات البسيطة. للاعتماد المؤمّن بسجل مركزي وإشعارات استخدم HRFlow.</div>
+<div class="warn"><b>نسخة تجريبية غير رسمية. اقرأ قبل الاستخدام:</b><br>• مفيش قاعدة بيانات، لكن ده <b>لا يعني إن الطلب خاص أو سري</b>: بيانات الطلب والمعتمدين موجودة جوه الرابط نفسه، وأي شخص يستلم الرابط أو يتحوّل له يقدر يقراها.<br>• المعتمدون غير موثّقين: أي حد معاه الرابط يقدر يوافق أو يرفض بأي اسم، والرابط ممكن يتعدّل، فسجل الموافقات غير موثوق ولا يصلح كسجل اعتماد رسمي.<br>• مفيش تتبع مركزي ولا إشعارات تلقائية، وكل خطوة بتبعتها بإيدك على واتساب.<br>• استخدمه للتجربة بأسماء وبيانات وهمية فقط. بيانات الإجازات والمصروفات والمرتبات والبيانات الصحية الحقيقية محتاجة نظام موثّق ومؤمّن، وده اللي بيقدمه <b>HRFlow</b> (الزر في آخر الصفحة).</div>
 <label>نوع الطلب</label><select id="p-type"><option value="leave">إجازة</option><option value="exp">مصروفات</option><option value="gen">طلب عام</option></select>
 <label>اسمك</label><input id="p-name">
 <div class="row"><div><label id="p-f1l"></label><input id="p-f1"></div><div><label id="p-f2l"></label><input id="p-f2"></div></div>
