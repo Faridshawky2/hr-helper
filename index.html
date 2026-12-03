@@ -32,6 +32,10 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 .doc img{max-height:70px;display:block;margin:0 auto 10px}
 .doc h3{text-align:center;margin:6px 0 14px;font-size:19px}
 @media print{header,nav,.cta,.no-print,.card:not(#docout){display:none!important}body{background:#fff}main{padding:0}.doc{border:0;padding:0}}
+.aemp{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.aq{width:96px;height:96px;flex:none}.aq svg{width:100%;height:100%}
+.at{width:100%;border-collapse:collapse;font-size:14px}.at th,.at td{border:1px solid var(--line);padding:6px;text-align:center}.at th{background:#eef5f4}
+@media print{body.pq header,body.pq nav,body.pq .cta,body.pq .card:not(:nth-of-type(2)){display:none!important}body.pq [data-del]{display:none!important}body.pq .tab{display:none}body.pq #t-att{display:block}
+body.pq #t-att .card:nth-of-type(2){display:block!important}body.pr #a-repcard{display:block!important}body.pr .card:not(#a-repcard){display:none!important}body.pr .tab{display:none}body.pr #t-att{display:block}body.pr #a-repcard button,body.pr #a-repcard .row,body.pr #a-repcard label,body.pr #a-repcard input{display:none}}
 </style></head><body>
 <header><h1>مساعد الموارد البشرية</h1><button id="inst" hidden>تثبيت التطبيق</button><button id="push" hidden>فعّل الإشعارات</button></header>
 <nav id="nav"></nav>
@@ -71,5 +75,19 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 <div class="card" id="docout" hidden><div class="no-print"><button class="btn alt" id="d-pr">طباعة / PDF</button> <button class="btn alt" id="d-wd">تنزيل Word</button> <button class="btn alt" id="d-cp">نسخ النص</button></div><div class="doc" id="doc"></div>
 <p class="note no-print">النماذج استرشادية ومبسطة. راجعها قانونيا قبل الاعتماد، خصوصا العقود.</p></div></section>
 
+<section class="tab" id="t-att">
+<div class="card"><h2>شيت الحضور والانصراف بـ QR</h2><p class="note">البيانات بتتحفظ على جهازك بس (داخل المتصفح) ومش بتترفع على أي سيرفر. لو مسحت بيانات المتصفح بتضيع، فنزّل التقرير الشهري CSV كنسخة احتياطية.</p>
+<label>اسم الموظف</label><input id="a-name" placeholder="مثال: أحمد علي"><button class="btn" id="a-add">إضافة موظف</button></div>
+<div class="card"><h2>الموظفين وبطاقات QR</h2><div id="a-list"></div><button class="btn alt no-print" id="a-print">طباعة البطاقات</button></div>
+<div class="card"><h2>تسجيل حضور / انصراف</h2><p class="note">أول مسح في اليوم حضور، وآخر مسح انصراف. امسح QR الموظف بالكاميرا أو اختاره يدويا.</p>
+<video id="a-cam" playsinline muted hidden style="width:100%;border-radius:10px;margin-top:8px"></video>
+<button class="btn" id="a-scan">مسح QR بالكاميرا</button>
+<label>أو اختر الموظف</label><select id="a-sel"></select><button class="btn alt" id="a-man">تسجيل</button>
+<p class="note" id="a-msg" style="font-weight:700;color:#0b524c"></p><div class="res" id="a-today"></div></div>
+<div class="card" id="a-repcard"><h2>التقرير الشهري</h2>
+<div class="row"><div><label>الشهر</label><input id="a-month" type="month"></div><div><label>بداية الدوام</label><input id="a-shift" type="time"></div></div>
+<label>ساعات الدوام اليومية</label><input id="a-hrs" type="number" inputmode="decimal">
+<button class="btn" id="a-rep">عرض التقرير</button> <button class="btn alt" id="a-csv" hidden>تنزيل CSV</button> <button class="btn alt no-print" id="a-rp" hidden>طباعة</button>
+<div id="a-rt" style="margin-top:10px;overflow-x:auto"></div></div></section>
 <div class="cta"><h3>بتدير الموارد البشرية على Excel؟</h3><p>HRFlow بيحسب المرتبات والإجازات والحضور تلقائيا ويطلع التقارير بضغطة.</p><a id="c1" href="#" target="_blank" rel="noopener">جرّب HRFlow</a><a class="o" id="c2" href="#" target="_blank" rel="noopener">اطلب تواصل واتساب</a></div>
-</main><script src="config.js"></script><script src="app.js"></script></body></html>
+</main><script src="config.js"></script><script src="app.js"></script><script src="qrcode.js"></script><script src="att.js"></script></body></html>
