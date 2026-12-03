@@ -37,25 +37,27 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 <nav id="nav"></nav>
 <main>
 <section class="tab on" id="t-net"><div class="card"><h2>صافي المرتب (تأمينات + ضريبة)</h2>
+<label>سنة المرتب</label><select id="n-y"><option value="2026">2026</option><option value="2027">2027 (يناير 2027 فصاعدا)</option></select>
 <label>إجمالي المرتب الشهري (جنيه)</label><input id="n-g" type="number" inputmode="decimal" placeholder="مثال: 12000">
 <label>الأجر التأميني (اختياري، لو غير الإجمالي)</label><input id="n-i" type="number" inputmode="decimal" placeholder="يساوي الإجمالي لو تركته فاضي">
 <button class="btn" id="n-go">احسب</button><div class="res" id="n-r"></div>
-<p class="note">الأرقام لسنة 2026: أجر الاشتراك بين 2,700 و16,700 جنيه شهريا. حصة العامل 11% وصاحب العمل 18.75%. الضريبة بشرائح قانون 7 لسنة 2024 مع إعفاء شخصي 20,000 جنيه سنويا. لا يشمل الحساب ضريبة الدمغة أو الخصومات الأخرى. تقدير للاسترشاد، راجع المحاسب قبل الصرف.</p></div></section>
+<p class="note" id="n-note"></p></div></section>
 
 <section class="tab" id="t-ot"><div class="card"><h2>العمل الإضافي</h2>
 <label>الأجر الشهري (جنيه)</label><input id="o-w" type="number" inputmode="decimal">
 <div class="row"><div><label>ساعات إضافية نهارا</label><input id="o-d" type="number" inputmode="decimal" value="0"></div><div><label>ساعات إضافية ليلا</label><input id="o-n" type="number" inputmode="decimal" value="0"></div></div>
-<label>أيام عمل في الراحة الأسبوعية أو العطلات</label><input id="o-r" type="number" inputmode="decimal" value="0">
+<div class="row"><div><label>أيام عمل في الراحة الأسبوعية</label><input id="o-r" type="number" inputmode="decimal" value="0"></div><div><label>أيام عمل في عطلة رسمية</label><input id="o-h" type="number" inputmode="decimal" value="0"></div></div>
 <button class="btn" id="o-go">احسب</button><div class="res" id="o-r2"></div>
-<p class="note">حسب المادة 121 من قانون العمل 14 لسنة 2025: الأجر الساعي + 35% نهارا و+70% ليلا، والعمل في يوم الراحة بأجر مضاعف مع يوم راحة بديل. الأجر الساعي = الأجر الشهري ÷ 30 ÷ 8. استخدم الأجر المعتمد في العقد أو اللائحة.</p></div></section>
+<p class="note">المادة 121 (قانون العمل 14 لسنة 2025): الساعات الإضافية بحد أدنى الأجر الساعي + 35% نهارا و+70% ليلا، ويجوز الاتفاق على أكثر في العقد. وتسمح بها المادة فقط لضرورات عمل غير عادية أو ظروف استثنائية مع إبلاغ الجهة الإدارية خلال 7 أيام، وبحد أقصى 12 ساعة تواجد يوميا.<br>الراحة الأسبوعية: من يعمل فيها يستحق مثل أجره عن اليوم، ويُمنح يوم راحة بديل خلال الأسبوع التالي (م 121).<br>العطلات الرسمية (م 129): يستحق مثلي أجر اليوم زيادة على أجره، أو يوما بديلا بطلب كتابي من العامل.<br>الأجر الساعي = الأجر الشهري ÷ 30 ÷ 8. المبالغ المعروضة هي الزيادة فوق المرتب الشهري. استخدم الأجر المعتمد في العقد أو اللائحة.</p></div></section>
 
 <section class="tab" id="t-lv"><div class="card"><h2>رصيد الإجازة السنوية وبدلها</h2>
-<div class="row"><div><label>سنوات الخدمة (مع أي صاحب عمل)</label><input id="l-y" type="number" inputmode="decimal" step="0.5" value="1"></div><div><label>السن</label><input id="l-a" type="number" inputmode="numeric" value="30"></div></div>
-<label>الأجر الشهري (جنيه)</label><input id="l-w" type="number" inputmode="decimal">
+<div class="row"><div><label>سنوات الخدمة الكلية (كل أصحاب العمل)</label><input id="l-y" type="number" inputmode="decimal" step="0.5" value="1"></div><div><label>شهور الخدمة عند صاحب العمل الحالي</label><input id="l-m" type="number" inputmode="numeric" value="12"></div></div>
+<div class="row"><div><label>السن</label><input id="l-a" type="number" inputmode="numeric" value="30"></div><div><label>الأجر الشهري (جنيه)</label><input id="l-w" type="number" inputmode="decimal"></div></div>
 <label>أيام الإجازة المتبقية</label><input id="l-b" type="number" inputmode="decimal" value="0">
-<label><input type="checkbox" id="l-d" style="width:auto"> من ذوي الإعاقة</label>
+<label><input type="checkbox" id="l-d" style="width:auto"> من ذوي الإعاقة أو الأقزام</label>
+<label><input type="checkbox" id="l-h" style="width:auto"> عمل خطر أو مضر بالصحة أو منطقة نائية (بقرار من الوزير)</label>
 <button class="btn" id="l-go">احسب</button><div class="res" id="l-r"></div>
-<p class="note">المادة 124: 15 يوما في السنة الأولى (بعد 6 شهور خدمة)، 21 يوما من السنة الثانية، 30 يوما بعد 10 سنوات أو بعد سن الخمسين، و45 يوما لذوي الإعاقة. بدل الإجازة = الأيام × (الأجر ÷ 30).</p></div></section>
+<p class="note">المادة 124: 15 يوما في السنة الأولى، 21 يوما من السنة الثانية، 30 يوما لمن أتم 10 سنوات كاملة لدى صاحب عمل أو أكثر أو تجاوز سنه 50 سنة، و45 يوما لذوي الإعاقة والأقزام. تزاد 7 أيام للأعمال الخطرة أو المضرة أو المناطق النائية. إذا قلت مدة الخدمة عن سنة تكون الإجازة بنسبة المدة بشرط 6 شهور على الأقل عند صاحب العمل الحالي. لا تدخل العطلات والراحة الأسبوعية في الحساب. بدل الإجازة = الأيام × (الأجر ÷ 30). الحساب تقديري؛ طريقة تقريب الكسور وبدل الإجازة عند نهاية الخدمة راجعها مع لائحة الشركة.</p></div></section>
 
 <section class="tab" id="t-doc"><div class="card"><h2>مستندات عربية جاهزة</h2>
 <label>نوع المستند</label><select id="d-t"><option value="exp">شهادة خبرة</option><option value="off">عرض وظيفة</option><option value="con">عقد عمل مبسط</option></select>
