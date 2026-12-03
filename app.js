@@ -12,15 +12,26 @@ function tax(T){T=Math.floor(T/10)*10;if(T<=0)return 0;
  const k=T>1.2e6?5:T>9e5?4:T>8e5?3:T>7e5?2:T>6e5?1:0;let prev=0,t=0;
  for(let i=k;i<7;i++){const up=i<6?(i===k?ul[i]:ul[i]):Infinity;const lo=i===k?0:prev;const amt=Math.min(T,up)-lo;if(amt>0)t+=amt*r[i];prev=up;if(T<=up)break;}
  return t;}
-$('n-go').onclick=()=>{const g=num('n-g');if(!g)return;let ins=num('n-i')||g;ins=Math.min(16700,Math.max(2700,ins));
- const e=ins*.11,er=ins*.1875,T=(g-e)*12-20000,tx=tax(T)/12,net=g-e-tx;
- $('n-r').innerHTML=rows([['الإجمالي',fmt(g)],['أجر الاشتراك التأميني',fmt(ins)],['تأمينات العامل 11%','- '+fmt(e)],['ضريبة كسب العمل (شهريا)','- '+fmt(tx)],['صافي المرتب',fmt(net),1],['حصة صاحب العمل 18.75%',fmt(er)],['التكلفة على الشركة',fmt(g+er)]]);};
-$('o-go').onclick=()=>{const w=num('o-w');if(!w)return;const h=w/30/8,d=num('o-d')*h*1.35,n=num('o-n')*h*1.70,r=num('o-r')*2*(w/30);
- $('o-r2').innerHTML=rows([['الأجر الساعي',fmt(h)],['إضافي نهاري (×1.35)',fmt(d)],['إضافي ليلي (×1.70)',fmt(n)],['أيام الراحة والعطلات (أجر مضاعف)',fmt(r)],['إجمالي الإضافي',fmt(d+n+r),1]]);};
-$('l-go').onclick=()=>{const y=num('l-y'),a=num('l-a'),w=num('l-w'),b=num('l-b');let ent;
- if($('l-d').checked)ent=45;else if(y>=10||a>50)ent=30;else if(y>=1)ent=21;else if(y>=.5)ent=15;else ent=0;
- const m=ent===0?'لسه ما أتمش 6 شهور':'';
- $('l-r').innerHTML=rows([['الرصيد السنوي',ent+' يوم'+(m?' ('+m+')':'')],['الأجر اليومي',fmt(w/30)],['بدل '+b+' يوم متبقي',fmt(b*w/30),1]]);};
+const INS={2026:{lo:2700,hi:16700,e:.11,r:.1875,note:'أرقام 2026: أجر الاشتراك بين 2,700 و16,700 جنيه شهريا. حصة العامل 11% وصاحب العمل 18.75% (إعلان الهيئة القومية للتأمين الاجتماعي).'},2027:{lo:3200,hi:19300,e:.115,r:.1925,note:'أرقام 2027 غير مؤكدة رسميا: أجر الاشتراك بين 3,200 و19,300 جنيه، وحصة العامل 11.5% وصاحب العمل 19.25%، حسب تقارير صحفية عن مذكرة الهيئة (16 نوفمبر 2026) وقاعدة اللائحة التنفيذية. راجع إعلان الهيئة الرسمي قبل استخدامها في الصرف.'}};
+const yr=()=>$('n-y').value;
+$('n-y').value=(new Date().getFullYear()>=2027)?'2027':'2026';
+const upNote=()=>{$('n-note').textContent=INS[yr()].note+' الضريبة بشرائح القانون 7 لسنة 2024 مع إعفاء شخصي 20,000 جنيه سنويا (شرائح 2027 لم أجد ما يغيرها). لا يشمل الحساب ضريبة الدمغة أو الخصومات الأخرى. تقدير للاسترشاد، راجع المحاسب قبل الصرف.';};
+$('n-y').onchange=upNote;upNote();
+$('n-go').onclick=()=>{const g=num('n-g');if(!g)return;const P=INS[yr()];let ins=num('n-i')||g;ins=Math.min(P.hi,Math.max(P.lo,ins));
+ const e=ins*P.e,er=ins*P.r,T=(g-e)*12-20000,tx=tax(T)/12,net=g-e-tx;
+ $('n-r').innerHTML=rows([['سنة المرتب',yr()],['الإجمالي',fmt(g)],['أجر الاشتراك التأميني',fmt(ins)],['تأمينات العامل '+(P.e*100)+'%','- '+fmt(e)],['ضريبة كسب العمل (شهريا)','- '+fmt(tx)],['صافي المرتب',fmt(net),1],['حصة صاحب العمل '+(P.r*100)+'%',fmt(er)],['التكلفة على الشركة',fmt(g+er)]]);};
+$('o-go').onclick=()=>{const w=num('o-w');if(!w)return;const dw=w/30,h=dw/8,d=num('o-d')*h*1.35,n=num('o-n')*h*1.70,r=num('o-r')*dw,hl=num('o-h')*2*dw;
+ $('o-r2').innerHTML=rows([['الأجر الساعي',fmt(h)],['أجر اليوم',fmt(dw)],['إضافي نهاري (×1.35)',fmt(d)],['إضافي ليلي (×1.70)',fmt(n)],['راحة أسبوعية (مثل أجر اليوم) + يوم بديل',fmt(r)],['عطلة رسمية (مثلا أجر اليوم) أو يوم بديل',fmt(hl)],['إجمالي الزيادة فوق المرتب',fmt(d+n+r+hl),1]]);};
+$('l-go').onclick=()=>{const y=num('l-y'),m=num('l-m'),a=num('l-a'),w=num('l-w'),b=num('l-b');let base,why;
+ if($('l-d').checked){base=45;why='ذوو الإعاقة'}else if(y>=10||a>50){base=30;why='10 سنوات أو أكثر من 50 سنة'}else if(m>12){base=21;why='من السنة الثانية'}else{base=15;why='السنة الأولى'}
+ let ent=0,msg='';
+ if(m<6&&!(y>=10||a>50||$('l-d').checked)){msg=' (لم تكتمل 6 شهور عند صاحب العمل الحالي)'}
+ else if(m<6){msg=' (لم تكتمل 6 شهور عند صاحب العمل الحالي)'}
+ else if(m<12&&base===15){ent=Math.round(15*m/12*10)/10;msg=' (بنسبة المدة: 15 × '+m+' ÷ 12)'}
+ else if(m<12){ent=Math.round(base*m/12*10)/10;msg=' (بنسبة المدة، تأكد من تطبيقها على هذه الفئة)'}
+ else ent=base;
+ if(ent>0&&$('l-h').checked)ent+=7;
+ $('l-r').innerHTML=rows([['الفئة',why],['الرصيد المستحق',ent+' يوم'+msg],['الأجر اليومي',fmt(w/30)],['بدل '+b+' يوم متبقي',fmt(b*w/30),1]]);};
 // documents
 let logo='';$('d-logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>logo=r.result;r.readAsDataURL(f);};
 const dt=s=>s?new Date(s).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):'........';
