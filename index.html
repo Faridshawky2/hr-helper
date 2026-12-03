@@ -38,6 +38,8 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 .st{font-weight:700;padding:8px;border-radius:8px;background:#eef5f4}.st-a{background:#e3f6ea;color:#14633a}.st-r{background:#fdeaea;color:#b42318}
 #pa-doc{display:none}
 @media print{body.pa header,body.pa nav,body.pa .cta,body.pa main>section,body.pa .tab{display:none!important}body.pa #pa-doc{display:block!important;padding:10px}}
+#ps-doc{display:none}.slip{page-break-after:always;padding:8px}.slip h2{font-size:18px}.at.tt td:first-child{text-align:right}
+@media print{body.ps header,body.ps nav,body.ps .cta,body.ps main>section,body.ps .tab{display:none!important}body.ps main{padding:0}body.ps #ps-doc{display:block!important}}
 </style></head><body>
 <header><h1>مساعد الموارد البشرية</h1><button id="inst" hidden>تثبيت التطبيق</button><button id="push" hidden>فعّل الإشعارات</button></header>
 <nav id="nav"></nav>
@@ -77,6 +79,47 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 <div class="card" id="docout" hidden><div class="no-print"><button class="btn alt" id="d-pr">طباعة / PDF</button> <button class="btn alt" id="d-wd">تنزيل Word</button> <button class="btn alt" id="d-cp">نسخ النص</button></div><div class="doc" id="doc"></div>
 <p class="note no-print">النماذج استرشادية ومبسطة. راجعها قانونيا قبل الاعتماد، خصوصا العقود.</p></div></section>
 
+<section class="tab" id="t-pay">
+<div class="card"><h2>مرتبات الشهر من ملف Excel</h2>
+<div class="warn"><b>الخصوصية:</b> كل المعالجة جوه متصفحك. الملف لا يترفع ولا يتخزن، وكل شيء بيتمسح لما تقفل الصفحة. النتائج تقديرية للاسترشاد وليست بديلا عن مراجعة المحاسب.</div>
+<button class="btn alt" id="py-tpl" type="button">تنزيل نموذج Excel</button> <button class="btn alt" id="hr-clear" type="button">مسح كل البيانات</button>
+<label>ملف الموظفين (xlsx أو csv)</label><input type="file" id="py-f" accept=".xlsx,.csv,.txt,.xls,.html,.htm">
+<div class="row"><div><label>الورقة</label><select id="py-sh"></select></div><div><label>رقم صف العناوين</label><input id="py-hr" type="number" min="1"></div></div>
+<p class="note" id="py-st"></p></div>
+<div class="card" id="py-c2" hidden><h2>ربط الأعمدة</h2><p class="note">اتعرفت الأعمدة تلقائيا. صحح أي عمود غلط.</p><div id="py-map"></div></div>
+<div class="card" id="py-c3" hidden><h2>الإعدادات</h2>
+<div class="row"><div><label>سنة المرتب</label><select id="py-y"><option value="2026">2026</option><option value="2027">2027 (غير مؤكدة رسميا)</option></select></div><div><label>الشهر</label><input type="month" id="py-m"></div></div>
+<label>اسم الشركة (يظهر على القسيمة)</label><input id="py-co">
+<div class="row"><div><label>أيام تخصم عن كل يوم غياب</label><input id="py-am" type="number" step="any" value="1"></div><div><label>معامل خصم التأخير (1 = بقيمة الوقت)</label><input id="py-lf" type="number" step="any" value="1"></div></div>
+<label><input type="checkbox" id="py-useatt" style="width:auto" disabled> تطبيق بيانات الحضور (غياب وتأخير وإضافي)</label><p class="note" id="py-attinfo"></p>
+<button class="btn" id="py-go" type="button">احسب المرتبات</button><p class="note" id="py-note"></p></div>
+<div class="card" id="py-c4" hidden><h2>كشف المرتبات</h2><div id="py-out"></div>
+<button class="btn" id="py-ex" type="button">تصدير Excel</button> <button class="btn alt" id="py-pr" type="button">قسائم المرتب PDF (صفحة لكل موظف)</button>
+<p class="note">القسائم بتتطبع كلها في ملف PDF واحد، صفحة لكل موظف: من نافذة الطباعة اختار "حفظ كـ PDF". الأجر الساعي = (الأساسي + البدلات) ÷ 30 ÷ 8، وضريبة الدخل محسوبة على الدخل الشهري × 12 بإعفاء شخصي 20,000 جنيه، بدون الدمغة أو أي إعفاءات خاصة. لو الأجر التأميني الفعلي بتاعك غير الأساسي + البدلات حطه في عمود. ما فيش حساب مكافأة نهاية خدمة.</p></div>
+</section>
+
+<section class="tab" id="t-att">
+<div class="card"><h2>تقرير الحضور من ملف جهاز البصمة</h2>
+<div class="warn"><b>الخصوصية:</b> الملف بيتقرا جوه متصفحك فقط. مفيش رفع ولا تخزين. بيدعم xlsx وcsv وملفات التصدير اللي بتطلع كجدول HTML. ملفات xls القديمة لازم تتحفظ xlsx من Excel الأول.</div>
+<button class="btn alt" id="at-tpl" type="button">تنزيل نموذج</button>
+<label>ملف البصمات</label><input type="file" id="at-f" accept=".xlsx,.csv,.txt,.xls,.html,.htm">
+<div class="row"><div><label>الورقة</label><select id="at-sh"></select></div><div><label>رقم صف العناوين</label><input id="at-hr" type="number" min="1"></div></div>
+<p class="note" id="at-st"></p></div>
+<div class="card" id="at-c2" hidden><h2>ربط الأعمدة</h2><p class="note">لو الملف صف لكل يوم اربط الدخول والخروج. لو كل بصمة في صف اربط "التاريخ والوقت" (أو التاريخ + الوقت) وأول بصمة في اليوم دخول وآخر بصمة خروج.</p><div id="at-map"></div></div>
+<div class="card" id="at-c3" hidden><h2>قواعد الشركة</h2>
+<div class="row"><div><label>بداية الدوام</label><input type="time" id="at-s" value="09:00"></div><div><label>نهاية الدوام</label><input type="time" id="at-e" value="17:00"></div></div>
+<div class="row"><div><label>سماح التأخير (دقيقة)</label><input type="number" id="at-g" value="15"></div><div><label>أقل مدة بعد الدوام تتحسب إضافي (دقيقة)</label><input type="number" id="at-ot" value="30"></div></div>
+<div class="row"><div><label>تقريب الإضافي كل (دقيقة)</label><input type="number" id="at-st" value="30"></div><div><label>الإضافي الليلي يبدأ من</label><input type="time" id="at-ns" value="22:00"></div></div>
+<div class="row"><div><label>شهر التقرير</label><input type="month" id="at-m"></div><div><label>ترتيب التاريخ في الملف</label><select id="at-ord"><option value="dmy">يوم/شهر/سنة</option><option value="mdy">شهر/يوم/سنة</option></select></div></div>
+<label>أيام الراحة الأسبوعية</label><div id="at-off"></div>
+<label>عطلات رسمية في الشهر (تاريخ في كل سطر، مثل 2026-10-06)</label><textarea id="at-h" rows="2"></textarea>
+<label><input type="checkbox" id="at-early" style="width:auto"> احسب الانصراف المبكر مع التأخير</label>
+<button class="btn" id="at-go" type="button">اعمل التقرير</button></div>
+<div class="card" id="at-c4" hidden><h2>النتيجة</h2><div id="at-out"></div>
+<button class="btn" id="at-send" type="button">إرسال للمرتبات</button> <button class="btn alt" id="at-ex" type="button">تصدير Excel</button> <button class="btn alt" id="at-pr" type="button">طباعة / PDF</button>
+<p class="note">القواعد: التأخير بيتحسب من بداية الدوام لو الدخول عدى فترة السماح. الأيام بدون أي بصمة في يوم عمل بتتحسب غياب (راجع الإجازات المعتمدة وعدل الرقم بإيدك). اليوم ببصمة واحدة بيتعلم "بصمة ناقصة" ومبيتحسبش عليه تأخير ولا إضافي. الورديات اللي بتعدي نص الليل مش مدعومة. وقت العمل في الراحة أو العطلة بيتحسب أيام عمل فيها.</p></div>
+</section>
+
 <section class="tab" id="t-apr">
 <div class="card" id="v-card" hidden><h2>طلب وارد للاعتماد</h2><div id="v-body" class="doc2"></div>
 <div id="v-act" hidden><label>اسمك</label><input id="v-name"><label>ملاحظة (اختياري)</label><input id="v-note">
@@ -100,4 +143,4 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 </section>
 
 <div class="cta"><h3>بتدير الموارد البشرية على Excel؟</h3><p>HRFlow بيحسب المرتبات والإجازات والحضور تلقائيا ويطلع التقارير بضغطة.</p><a id="c1" href="#" target="_blank" rel="noopener">جرّب HRFlow</a><a class="o" id="c2" href="#" target="_blank" rel="noopener">اطلب تواصل واتساب</a></div>
-</main><div id="pa-doc"></div><script src="config.js"></script><script src="app.js"></script><script src="appr.js"></script></body></html>
+</main><div id="pa-doc"></div><script src="config.js"></script><script src="app.js"></script><div id="ps-doc"></div><script src="appr.js"></script><script src="pay.js"></script></body></html>
