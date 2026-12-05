@@ -40,6 +40,55 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 @media print{body.pa header,body.pa nav,body.pa .cta,body.pa main>section,body.pa .tab{display:none!important}body.pa #pa-doc{display:block!important;padding:10px}}
 #ps-doc{display:none}.slip{page-break-after:always;padding:8px}.slip h2{font-size:18px}.at.tt td:first-child{text-align:right}
 @media print{body.ps header,body.ps nav,body.ps .cta,body.ps main>section,body.ps .tab{display:none!important}body.ps main{padding:0}body.ps #ps-doc{display:block!important}}
+
+/* quiz */
+.qz-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.qz-stats div{background:#eef5f4;border-radius:10px;padding:8px 6px;text-align:center}
+.qz-stats b{display:block;font-size:17px;color:var(--gd)}
+.qz-stats span{font-size:11.5px;color:var(--mut)}
+.qz-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.qz-modes button{text-align:right;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;cursor:pointer;color:var(--ink)}
+.qz-modes button.on{border-color:var(--g);background:#eef5f4}
+.qz-modes b{display:block;font-size:15px}
+.qz-modes span{font-size:12px;color:var(--mut)}
+.qz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.qz-chips button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.qz-chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.qz-bar{height:6px;background:#e8efee;border-radius:4px;overflow:hidden;margin-top:6px}
+.qz-bar i{display:block;height:100%;background:var(--g);border-radius:4px;transition:width .2s}
+.qz-cat{margin:8px 0 12px}
+.qz-cat-h{display:flex;justify-content:space-between;font-size:13.5px}
+.qz-cat-h b{color:var(--gd)}
+.qz-head h2{font-size:16.5px;line-height:1.7}
+.qz-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
+.qz-timer{font-size:15px;color:var(--gd)}
+.qz-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qz-tag{font-size:11.5px;background:#eef5f4;color:var(--gd);border-radius:12px;padding:3px 9px}
+.qz-tag.l{background:#f1f0fb;color:#4b3fa7}
+.qz-tag.s{background:#fff3d9;color:#8a5a00}
+.qz-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-top:8px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);line-height:1.55}
+.qz-opt b{flex:none;width:24px;height:24px;border-radius:50%;background:#eef5f4;color:var(--gd);display:flex;align-items:center;justify-content:center;font-size:13px}
+.qz-opt.sel{border-color:var(--g);background:#eef5f4}
+.qz-opt.ok{border-color:#1a9c5b;background:#e9f8ef}.qz-opt.ok b{background:#1a9c5b;color:#fff}
+.qz-opt.bad{border-color:#d92d20;background:#fdecea}.qz-opt.bad b{background:#d92d20;color:#fff}
+.qz-opt:disabled{opacity:1;cursor:default}
+.qz-ex{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.qz-ex.ok{background:#e9f8ef;border:1px solid #b7e4c9}
+.qz-ex.bad{background:#fdecea;border:1px solid #f5c2bd}
+.qz-ex p{margin:6px 0 0}
+.qz-src{display:inline-block;font-size:11.5px;color:var(--mut);margin-top:6px}
+.qz-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qz-act .btn{flex:1;min-width:130px;text-align:center}
+.qz-res .qz-ring{width:118px;height:118px;border-radius:50%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border:7px solid #e8efee;background:#fff}
+.qz-ring b{font-size:26px;color:var(--gd);line-height:1.1}
+.qz-ring span{font-size:12px;color:var(--mut)}
+.qz-ring.p{border-color:#1a9c5b}.qz-ring.f{border-color:#d92d20}
+.qz-rv{border-top:1px dashed var(--line);padding:10px 0;font-size:14px}
+.qz-rv-q{font-weight:700;line-height:1.6}
+.qz-rv-a{color:#b42318;margin-top:4px}
+.qz-rv-c{color:#14633a;margin-top:2px}
+.qz-rv-e{color:var(--mut);font-size:13px;margin-top:4px}
+.qz-hist{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0;border-top:1px dashed var(--line)}
 </style></head><body>
 <header><h1>مساعد الموارد البشرية</h1><button id="inst" hidden>تثبيت التطبيق</button><button id="push" hidden>فعّل الإشعارات</button></header>
 <nav id="nav"></nav>
@@ -120,6 +169,8 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 <p class="note">القواعد: التأخير بيتحسب من بداية الدوام لو الدخول عدى فترة السماح. الأيام بدون أي بصمة في يوم عمل بتتحسب غياب (راجع الإجازات المعتمدة وعدل الرقم بإيدك). اليوم ببصمة واحدة بيتعلم "بصمة ناقصة" ومبيتحسبش عليه تأخير ولا إضافي. الورديات اللي بتعدي نص الليل مش مدعومة. وقت العمل في الراحة أو العطلة بيتحسب أيام عمل فيها.</p></div>
 </section>
 
+<section class="tab" id="t-quiz"><div id="qz"></div></section>
+
 <section class="tab" id="t-apr">
 <div class="card" id="v-card" hidden><h2>طلب وارد للاعتماد</h2><p class="note" style="color:#b42318">نسخة تجريبية غير رسمية: الرابط نفسه يحمل بيانات الطلب، والمعتمدون غير موثّقين. لا تستخدمه لبيانات حقيقية.</p><div id="v-body" class="doc2"></div>
 <div id="v-act" hidden><label>اسمك</label><input id="v-name"><label>ملاحظة (اختياري)</label><input id="v-note">
@@ -143,4 +194,4 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 </section>
 
 <div class="cta"><h3>بتدير الموارد البشرية على Excel؟</h3><p>HRFlow بيحسب المرتبات والإجازات والحضور تلقائيا ويطلع التقارير بضغطة.</p><a id="c1" href="#" target="_blank" rel="noopener">جرّب HRFlow</a><a class="o" id="c2" href="#" target="_blank" rel="noopener">اطلب تواصل واتساب</a></div>
-</main><div id="pa-doc"></div><script src="config.js"></script><script src="app.js"></script><div id="ps-doc"></div><script src="appr.js"></script><script src="pay.js"></script></body></html>
+</main><div id="pa-doc"></div><script src="config.js"></script><script src="app.js"></script><div id="ps-doc"></div><script src="appr.js"></script><script src="pay.js"></script><script src="quiz.js"></script></body></html>
