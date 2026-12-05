@@ -1,17 +1,20 @@
-/* الموافقات بحساب جوجل (Drive) — ملف JSON واحد لكل مستخدم في درايفه.
+/* الموافقات بحساب جوجل (Drive) — ملف JSON منفصل لكل طلب في درايف صاحب الطلب.
    الإعداد في config.js: google:{clientId, pickerKey, file}
-   الصلاحية المطلوبة: drive.file فقط (ملفات التطبيق + الملفات اللي المستخدم يختارها). */
+   الصلاحية المطلوبة: drive.file فقط (ملفات التطبيق + الملفات اللي المستخدم يختارها).
+   ملاحظة: ده عرض توضيحي للراحة، مش نظام اعتماد مُنفَّذ. */
 (function(){
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=(window.HR_CONFIG||{}).google||{};
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const FNAME=CFG.file||'hr-helper-approvals.json';
+const BASE=String(CFG.file||'hr-helper-approvals.json').replace(/\.json$/i,'');
 const TYPES={leave:'إجازة',exp:'مصروفات',gen:'طلب عام'};
-let tok=null, tokExp=0, me=null, fileId=null, db=null, busy=false, view='home';
+let tok=null, tokExp=0, me=null, busy=false;
+let items=[];   /* [{fileId,link,req}] — كل عنصر طلب واحد جوه ملفه */
 
 const fdt=t=>new Date(t).toLocaleString('ar-EG',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fileName=id=>BASE+'-'+id+'.json';
 
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s);});}
 
@@ -41,34 +44,40 @@ async function signIn(){
 }
 const needTok=async()=>{if(!tok||Date.now()>tokExp){await signIn();}};
 
-async function findFile(){
-  const q=encodeURIComponent("name='"+FNAME+"' and trashed=false and mimeType='application/json'");
-  const r=await api('/drive/v3/files?q='+q+'&spaces=drive&fields=files(id,name,modifiedTime,webViewLink)');
-  const f=(r.files||[])[0];
-  return f?f:null;
+/* ===== الملفات ===== */
+async function listFiles(){
+  const q=encodeURIComponent("name contains '"+BASE+"' and trashed=false and mimeType='application/json'");
+  const r=await api('/drive/v3/files?q='+q+'&spaces=drive&orderBy=modifiedTime desc&pageSize=100&fields=files(id,name,modifiedTime,webViewLink)');
+  return (r.files||[]);
 }
 async function readFile(id){
   const t=await api('/drive/v3/files/'+id+'?alt=media');
   try{const o=typeof t==='string'?JSON.parse(t):t;return o&&o.requests?o:{v:1,requests:[]};}catch(e){return {v:1,requests:[]};}
 }
-async function writeFile(){
-  const body=JSON.stringify(db,null,1);
-  if(!fileId){
-    const f=await api('/drive/v3/files?fields=id,webViewLink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FNAME,mimeType:'application/json'})});
-    fileId=f.id;
+async function loadAll(){
+  const fs=await listFiles();const out=[];
+  for(const f of fs){
+    let d;try{d=await readFile(f.id)}catch(e){continue}
+    const rs=(d&&d.requests)||[];
+    rs.forEach(r=>out.push({fileId:f.id,link:f.webViewLink,req:r}));
   }
-  await api('/upload/drive/v3/files/'+fileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
-  const meta=await api('/drive/v3/files/'+fileId+'?fields=id,webViewLink');
-  return meta;
+  items=out;return out;
 }
-async function load(){
-  const f=await findFile();
-  if(!f){fileId=null;db={v:1,owner:me.email,requests:[]};return {created:true};}
-  fileId=f.id;db=await readFile(f.id);
-  if(!db.owner)db.owner=me.email;
-  return {created:false,link:f.webViewLink};
+async function createFile(r){
+  /* بنحاول نمنع المعتمدين من تغيير الصلاحيات. لو جوجل رفضت الحقل، بننشئ عادي ونكمل. */
+  let f;
+  try{
+    f=await api('/drive/v3/files?fields=id,webViewLink,writersCanShare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fileName(r.id),mimeType:'application/json',writersCanShare:false})});
+  }catch(e){
+    f=await api('/drive/v3/files?fields=id,webViewLink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fileName(r.id),mimeType:'application/json'})});
+  }
+  await api('/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:1,owner:me.email,requests:[r]},null,1)});
+  return f;
 }
-async function shareWith(email,role){
+async function patchFile(fileId,db){
+  await api('/upload/drive/v3/files/'+fileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(db,null,1)});
+}
+async function shareWith(fileId,email,role){
   if(!fileId||!email)return;
   await api('/drive/v3/files/'+fileId+'/permissions?sendNotificationEmail=false',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:role||'writer',type:'user',emailAddress:email})});
 }
@@ -85,22 +94,19 @@ function statusOf(r){
 }
 const canAct=r=>{const s=statusOf(r);return s.k==='pending'&&String(s.next).toLowerCase()===String(me&&me.email).toLowerCase();};
 
-/* ===== رسم الواجهة ===== */
-function shell(inner){
-  $('dr-root').innerHTML=`
-  <div class="card"><h2>موافقات بحساب جوجل (Drive)</h2>
-  ${inner}
-  </div>`;
-}
+/* ===== الواجهة ===== */
+function shell(inner){$('dr-root').innerHTML=`<div class="card"><h2>موافقات بحساب جوجل (Drive)</h2>${inner}</div>`;}
 function notConfigured(){
   shell(`<div class="warn"><b>الوضع ده لسه مش مفعّل:</b> محتاج OAuth Client ID من مشروع Google Cloud. لحد ما يتحط في <code>config.js</code> استخدم وضع الروابط تحت.</div>
-  <p class="note">لما يتفعّل: تسجيل دخول بجوجل، وملف JSON واحد باسم <code>${E(FNAME)}</code> في درايف صاحب الطلب، وكل طلب وقراراته جواه. الإيميل هو هوية المعتمد.</p>`);
+  <p class="note">لما يتفعّل: تسجيل دخول بجوجل، وملف JSON صغير لكل طلب باسم <code>${E(BASE)}-&lt;رقم الطلب&gt;.json</code> في درايف صاحب الطلب. الإيميل هو هوية المعتمد.</p>`);
 }
+const CAVEAT=`<div class="warn" style="margin-top:10px"><b>حدود مهمة (عرض توضيحي مش نظام اعتماد):</b> الموافقة والرفض بيتغيروا من الواجهة بس، لكن المعتمد عنده صلاحية تعديل على ملف الطلب في درايفه فيقدر يغيّر الملف بنفسه أو يعدّل قراره. مفيش تحقق من صلاحية المعتمد ولا توقيع رقمي ولا سجل مركزي، ومفيش منع لتغيير الصلاحيات: أي معتمد يقدر يشارك الملف مع غيره لو حاول. لو محتاج اعتماد موثّق استخدم HRFlow.</div>`;
+
 function signedOut(){
   shell(`<p class="note">سجّل بحساب جوجل عشان تنشئ طلباتك في درايفك وتشوف الطلبات المعلقة اللي وصلتك.</p>
   <div id="gbtn"></div>
   <p class="note" id="dr-msg"></p>
-  <div class="warn" style="margin-top:10px"><b>الخصوصية والحدود:</b> الموقع بيطلب صلاحية <code>drive.file</code> بس: يشوف الملفات اللي هو أنشأها والملفات اللي تختارها بنفسك. مفيش سيرفر عندنا ومفيش بيانات بتتخزن عندنا. البيانات في درايف صاحب الطلب، وأي حد عنده صلاحية تعديل على الملف يقدر يغيّره، فده مش سجل اعتماد موثّق زي نظام HRFlow.</div>`);
+  <div class="warn" style="margin-top:10px"><b>الخصوصية:</b> الموقع بيطلب صلاحية <code>drive.file</code> بس: يشوف الملفات اللي هو أنشأها والملفات اللي تختارها بنفسك. مفيش سيرفر عندنا ومفيش بيانات بتتخزن عندنا. كل طلب في ملف منفصل بيتشارك مع معتمديه بس.</div>${CAVEAT}`);
   renderGsi();
 }
 function renderGsi(){
@@ -109,7 +115,6 @@ function renderGsi(){
     const el=$('gbtn');if(!el||!window.google||!google.accounts||!google.accounts.id)return;
     google.accounts.id.initialize({client_id:CFG.clientId,callback:async resp=>{
       try{
-        // نستخدم الـ ID token للهوية، وبعده access token للدرايف
         const p=JSON.parse(atob(resp.credential.split('.')[1]));
         me={email:p.email,name:p.name||p.email};
         await signIn();
@@ -122,37 +127,40 @@ function renderGsi(){
 function msg(t){const m=$('dr-msg');if(m)m.textContent=t;}
 
 async function boot(){
-  busy=true;home();busy=false;
+  busy=true;
+  try{await loadAll();}catch(e){}
+  busy=false;home();
 }
+
 function home(){
-  const rs=(db&&db.requests)||[];
-  const mine=rs.filter(r=>String(r.email||'').toLowerCase()===String(me.email).toLowerCase());
-  const forMe=rs.filter(canAct);
-  const rows=rs.slice().sort((a,b)=>b.created-a.created).map(r=>{
-    const s=statusOf(r),label=s.k==='approved'?'معتمد':s.k==='rejected'?'مرفوض':'معلق عند '+E(s.next||'');
+  const rs=items;
+  const mine=rs.filter(it=>String(it.req.email||'').toLowerCase()===String(me.email).toLowerCase());
+  const forMe=rs.filter(it=>canAct(it.req));
+  const rows=rs.slice().sort((a,b)=>b.req.created-a.req.created).map(it=>{
+    const r=it.req,s=statusOf(r);
+    const label=s.k==='approved'?'معتمد':s.k==='rejected'?'مرفوض':'معلق عند '+E(s.next||'');
     return `<tr><td>${E(TYPES[r.type]||r.type)}</td><td>${E(r.name||'')}</td><td>${E(label)}</td><td>${new Date(r.created).toLocaleDateString('ar-EG')}</td></tr>`;
   }).join('');
   shell(`
-   <p class="note">مسجّل كـ <b>${E(me.email)}</b> · الملف: ${fileId?'<a href="#" id="dr-open">مفتوح في درايفك</a>':'لسه ما اتعملش'}</p>
+   <p class="note">مسجّل كـ <b>${E(me.email)}</b> · ${rs.length?'عدد الطلبات اللي شايفها: '+rs.length:'مفيش طلبات لسه'}</p>
    <div class="qz-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0">
      <div style="background:#eef5f4;border-radius:10px;padding:8px;text-align:center"><b>${forMe.length}</b><span style="display:block;font-size:11.5px;color:#5b6b70">بانتظار قرارك</span></div>
      <div style="background:#eef5f4;border-radius:10px;padding:8px;text-align:center"><b>${mine.length}</b><span style="display:block;font-size:11.5px;color:#5b6b70">طلباتي</span></div>
-     <div style="background:#eef5f4;border-radius:10px;padding:8px;text-align:center"><b>${rs.filter(r=>statusOf(r).k==='pending').length}</b><span style="display:block;font-size:11.5px;color:#5b6b70">معلقة</span></div>
+     <div style="background:#eef5f4;border-radius:10px;padding:8px;text-align:center"><b>${rs.filter(it=>statusOf(it.req).k==='pending').length}</b><span style="display:block;font-size:11.5px;color:#5b6b70">معلقة</span></div>
    </div>
    <div class="qz-act"><button class="btn" id="dr-new" type="button">طلب جديد</button><button class="btn alt" id="dr-pick" type="button">افتح طلبًا مشاركًا</button></div>
-   ${forMe.length?'<h2 style="margin-top:14px;font-size:15px">بانتظار قرارك</h2>'+forMe.map(card).join(''):''}
-   <h2 style="margin-top:14px;font-size:15px">كل الطلبات في الملف</h2>
+   ${forMe.length?'<h2 style="margin-top:14px;font-size:15px">بانتظار قرارك</h2>'+forMe.map(it=>card(it)).join(''):''}
+   <h2 style="margin-top:14px;font-size:15px">كل الطلبات اللي شايفها</h2>
    ${rows?'<table class="at"><tr><th>النوع</th><th>مقدم الطلب</th><th>الحالة</th><th>التاريخ</th></tr>'+rows+'</table>':'<p class="note">مفيش طلبات لسه.</p>'}
-   ${mine.length?'<h2 style="margin-top:14px;font-size:15px">طلباتي</h2>'+mine.slice().sort((a,b)=>b.created-a.created).map(card).join(''):''}
-   <p class="note">لو المعتمد مش شايف الطلب: صاحب الطلب يشارك الملف معاه من درايف، وبعدها المعتمد يفتحه من زر «افتح طلبًا مشاركًا» مرة واحدة.</p>
-   <div class="warn" style="margin-top:10px">الحدود: الإيميل هو الهوية، لكن مفيش تحقق من صلاحية المعتمد ولا توقيع رقمي، وأي حد عنده صلاحية تعديل على الملف يقدر يغيّر القرارات. ده مش بديل لنظام موافقات مؤمّن (HRFlow).</div>`);
-  const o=$('dr-open');if(o)o.onclick=async e=>{e.preventDefault();const m=await api('/drive/v3/files/'+fileId+'?fields=webViewLink');window.open(m.webViewLink,'_blank','noopener');};
+   ${mine.length?'<h2 style="margin-top:14px;font-size:15px">طلباتي</h2>'+mine.slice().sort((a,b)=>b.req.created-a.req.created).map(it=>card(it)).join(''):''}
+   <p class="note">كل طلب في ملف منفصل بيتشارك مع معتمدي الطلب بس. لو المعتمد مش شايف الطلب: صاحب الطلب يشارك الملف معاه من درايف، وبعدها المعتمد يفتحه من زر «افتح طلبًا مشاركًا» مرة واحدة.</p>
+   ${CAVEAT}`);
   $('dr-new').onclick=form;
   $('dr-pick').onclick=pick;
 }
 
-function card(r){
-  const s=statusOf(r);
+function card(it){
+  const r=it.req,s=statusOf(r);
   const det=r.type==='leave'?('من '+E(r.a||'')+' إلى '+E(r.b||'')):r.type==='exp'?('المبلغ: '+E(r.a||'')+' جنيه'):E(r.a||'');
   const dec=(r.decisions||[]).map(d=>`<div class="qz-hist"><span>${E(d.by)} · ${d.d==='a'?'موافقة':'رفض'}</span><b>${fdt(d.ts)}</b></div>`).join('');
   return `<div class="card" style="background:#fafcfc"><b>${E(TYPES[r.type]||r.type)} — ${E(r.name||'')}</b>
@@ -184,14 +192,13 @@ function form(){
     $('d-save').disabled=true;$('d-msg').textContent='بيتحفظ...';
     try{
       await needTok();
-      if(!db)await load();
       const r={id:uid(),type:t.value,name:$('d-name').value.trim(),email:me.email,a:$('d-f1').value,b:$('d-f2').value,reason:$('d-reason').value.trim(),approvers:aps,created:Date.now(),decisions:[]};
-      db.requests.push(r);
-      const meta=await writeFile();
-      for(const e of aps){try{await shareWith(e,'writer')}catch(err){}}
-      const link=meta.webViewLink||'';
+      const f=await createFile(r);
+      for(const e of aps){try{await shareWith(f.id,e,'writer')}catch(err){}}
+      items.push({fileId:f.id,link:f.webViewLink,req:r});
+      const link=f.webViewLink||'';
       const txt='طلب موافقة ('+(TYPES[r.type])+') من '+r.name+'\n'+(r.type==='leave'?('من '+r.a+' إلى '+r.b):r.type==='exp'?('المبلغ '+r.a+' جنيه'):r.a)+'\nالسبب: '+r.reason+'\n\nافتح الملف من درايفك ووافق من صفحة «موافقات جوجل»:\n'+link;
-      $('dr-root').innerHTML=`<div class="card"><h2>اتحفظ الطلب</h2><p class="note">الملف في درايفك واتشارك مع المعتمدين بصلاحية تعديل. ابعتلهم الرسالة:</p>
+      $('dr-root').innerHTML=`<div class="card"><h2>اتحفظ الطلب</h2><p class="note">الطلب في ملف منفصل في درايفك، واتشارك مع المعتمدين بصلاحية تعديل. ابعتلهم الرسالة:</p>
       <a class="btn lnk" id="d-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">إرسال على واتساب</a>
       <label>أو انسخ الرابط</label><input readonly value="${E(link)}">
       <button class="btn alt" id="d-home" type="button">رجوع للطلبات</button></div>`;
@@ -207,30 +214,39 @@ async function pick(){
   const view=new google.picker.DocsView(google.picker.ViewId.DOCS).setMimeTypes('application/json');
   const p=new google.picker.PickerBuilder().setOAuthToken(tok).setDeveloperKey(CFG.pickerKey).addView(view)
     .setCallback(async d=>{if(d.action!==google.picker.Action.PICKED)return;const id=d.docs[0].id;
-      try{fileId=id;db=await readFile(id);if(!db.owner)db.owner=me.email;home();}catch(e){alert('تعذر فتح الملف: '+e.message);}
+      try{
+        const db=await readFile(id);
+        (db.requests||[]).forEach(r=>{if(!items.some(x=>x.req.id===r.id))items.push({fileId:id,link:d.docs[0].url,req:r});});
+        home();
+      }catch(e){alert('تعذر فتح الملف: '+e.message);}
     }).build();
   p.setVisible(true);
 }
 
-/* الأزرار داخل الكروت (موافقة/رفض) */
+/* أزرار الموافقة/الرفض داخل الكروت */
 document.addEventListener('click',async e=>{
   const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');
   if(!ok&&!no)return;
   const id=(ok||no).dataset[ok?'ok':'no'];
-  const r=(db.requests||[]).find(x=>x.id===id);if(!r)return;
+  const it=items.find(x=>x.req.id===id);if(!it)return;
   const note=($('n-'+id)||{}).value||'';
   const d={by:me.email,d:ok?'a':'r',note:note.trim(),ts:Date.now()};
-  r.decisions=(r.decisions||[]).concat([d]);
-  try{await needTok();await writeFile();home();}catch(err){alert('فشل حفظ القرار: '+err.message);}
+  try{
+    await needTok();
+    const db=await readFile(it.fileId);
+    const r=(db.requests||[]).find(x=>x.id===id);
+    if(!r)throw new Error('الطلب مش موجود في الملف');
+    r.decisions=(r.decisions||[]).concat([d]);
+    await patchFile(it.fileId,db);
+    it.req=r;
+    home();
+  }catch(err){alert('فشل حفظ القرار: '+err.message);}
 });
 
 /* تشغيل */
 if($('dr-root')){
   if(!CFG.clientId)notConfigured();
-  else{
-    // استرجاع الجلسة إن كانت موجودة (GIS token مش بيتخزن، فبنعرض زر الدخول)
-    signedOut();
-  }
+  else signedOut();
 }
 window.HRDrive={signIn:async()=>{try{await signIn();await boot();}catch(e){msg(e.message);}}};
 })();
