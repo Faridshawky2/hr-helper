@@ -167,8 +167,12 @@ function home(){
   ${last?'<h2 style="margin-top:14px;font-size:15px">آخر الاختبارات</h2>'+last:''}
   <button class="btn alt" id="qz-reset" type="button" style="margin-top:10px">مسح تقدمي من الجهاز</button></div>
 
+  <div class="cta"><h3>عايز ده كله في شركة حقيقية؟</h3><p>HRFlow بيدير المرتبات والحضور والإجازات والاختبارات الوظيفية في نظام واحد.</p><a id="qz-h1" href="#" target="_blank" rel="noopener">جرّب HRFlow</a><a class="o" id="qz-h2" href="#" target="_blank" rel="noopener">اطلب تواصل واتساب</a></div>
   <div class="card"><h2>حدود لازم تعرفها</h2>
   <p class="note">الأسئلة تعليمية ومكتوبة خصيصًا للتطبيق، مش بنك رسمي. الجانب القانوني مبني على المواد 121 و124 و129 من قانون العمل 14 لسنة 2025 وعلى أرقام التأمينات والضرائب المنشورة، وأي رقم غير مؤكد رسميًا معلَّم بكلمة «غير مؤكد» في الشرح. ده مش استشارة قانونية: راجع النص الرسمي أو مستشارك قبل أي قرار فعلي. أسئلة التوظيف ممارسات مهنية شائعة وليست نصوصًا قانونية.</p></div>`;
+  const C0=window.HR_CONFIG||{};
+  if($('qz-h1'))$('qz-h1').href=C0.hrflowUrl||'#';
+  if($('qz-h2'))$('qz-h2').href=C0.whatsapp?'https://wa.me/'+C0.whatsapp+'?text='+encodeURIComponent('عاوز أعرف أكتر عن HRFlow'):'#';
   const pool=()=>BANK.filter(q=>(catSel==='all'||q.c===catSel)&&(!lvlSel||q.l===lvlSel));
   const upd=()=>{const n=pool().length;$('qz-av').textContent='المتاح بالاختيار الحالي: '+n+' سؤال.';};
   window.__qzUpd=upd;
@@ -188,7 +192,9 @@ function start(){
   let pool=BANK.filter(q=>(catSel==='all'||q.c===catSel)&&(!lvlSel||q.l===lvlSel));
   if(pool.length<5){alert('الاختيار الحالي فيه '+pool.length+' سؤال بس. وسّع القسم أو المستوى.');return;}
   pool=shuffle(pool.slice());
-  const list=cnt?pool.slice(0,Math.min(cnt,pool.length)):pool;
+  const raw=cnt?pool.slice(0,Math.min(cnt,pool.length)):pool;
+  // خلط الاختيارات في كل سؤال عشان الترتيب مايبقاش نمط يمكن تخمينه
+  const list=raw.map(q=>{const ix=q.o.map((_,i)=>i);shuffle(ix);return {c:q.c,l:q.l,q:q.q,o:ix.map(i=>q.o[i]),a:ix.indexOf(q.a),e:q.e,s:q.s};});
   ses={mode,list,i:0,ans:new Array(list.length).fill(-1),start:Date.now(),left:list.length*SEC_PER_Q,run:0,best:0,earned:0,cat:catSel,lvl:lvlSel,cnt};
   renderQ();
 }
@@ -282,5 +288,12 @@ function finish(early){
 }
 
 /* تشغيل */
-if($('qz')){home();if(location.hash==='#quiz'){const b=[...document.querySelectorAll('nav button')].find(x=>x.textContent==='اختبار');if(b)b.click();}}
+const gcta=document.querySelector('main>.cta');
+function syncCta(){const t=$('t-quiz');if(gcta&&t)gcta.style.display=t.classList.contains('on')?'none':'';}
+if($('qz')){
+  home();
+  if(location.hash==='#quiz'){const b=[...document.querySelectorAll('nav button')].find(x=>x.textContent==='اختبار');if(b)b.click();}
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTimeout(syncCta,0)));
+  syncCta();
+}
 })();
